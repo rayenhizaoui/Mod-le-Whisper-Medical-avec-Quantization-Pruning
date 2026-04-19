@@ -34,6 +34,30 @@ Les extraits du dernier rapport (`optimization_report.txt`) montrent les gains o
 
 *Note sur le modèle Pruned :* La taille sur le disque reste identique (924 MB) en l'absence de format compressé spécifique pour le stockage (comme CSR/CSC), mais le benchmark révèle que les opérations "sautent" théoriquement ces zéros (ou sont globalement plus rapides). Le temps d'inférence est tombé de 2.90s à 2.17s.
 
+## Comparaison et Compromis (Performance vs Qualité)
+
+Voici comment choisir la variante adaptée à votre cas d'usage (classées de la meilleure qualité à la plus rapide) :
+
+1.  **Original (FP32)** :
+    *   **Avantage :** Précision clinique maximale (aucun arrondi mathématique).
+    *   **Inconvénient :** Très lourd en RAM/VRAM et le plus lent.
+    *   **Usage idéal :** Inférence sur un GPU dédié où la justesse des termes médicaux ne peut souffrir d'aucune erreur.
+
+2.  **Pruned (30%)** :
+    *   **Avantage :** Réduction du temps d'inférence (~25% plus rapide) tout en maintenant une précision très proche de l'original (les poids supprimés étant les moins influents). Il se compresse aussi extrêmement bien (zip/tar.gz) pour le stockage.
+    *   **Inconvénient :** Taille en mémoire vive identique à l'original.
+    *   **Usage idéal :** Serveurs GPU devant traiter un flux audio modéré avec une haute précision de transcription.
+
+3.  **Quantized INT8 (PyTorch)** :
+    *   **Avantage :** Empreinte mémoire divisée par >2. Extrêmement rapide sur les processeurs standards.
+    *   **Inconvénient :** L'arrondi 8 bits peut engendrer quelques hésitations ou erreurs mineures de la part du modèle sur certains mots très spécifiques du vocabulaire médical. Uniquement performant sur CPU.
+    *   **Usage idéal :** Côté client, machine locale de bureau (CPU) pour du traitement hors ligne.
+
+4.  **ONNX INT8 (Encodeur)** :
+    *   **Avantage :** Le nec plus ultra de la vitesse. Son architecture C++ le rend de loin le plus véloce, allégeant massivement la partie ingestion d'audio.
+    *   **Inconvénient :** Demande de maintenir l'orchestration PyTorch (Décodeur) <-> ONNX (Encodeur). Intègre la même légère dégradation de qualité que la variante 3.
+    *   **Usage idéal :** Déploiement logiciel embarqué (Edge AI) ou application nécessitant du temps-réel avec des ressources limitées.
+
 ## Contenu du Dépôt
 
 *   `optimize_whisper.py` : Le script central exécutant l'ensemble de la pyramide d'optimisation (Pruning -> INT8 Quant -> ONNX).
