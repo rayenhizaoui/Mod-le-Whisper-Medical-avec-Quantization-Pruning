@@ -1,0 +1,47 @@
+======================================================================
+  WHISPER MEDICAL MODEL - OPTIMIZATION REPORT
+  Generated: 2026-04-19 15:52:28
+======================================================================
+
+1. ORIGINAL MODEL
+----------------------------------------
+   Path: C:\Users\rayen\Desktop\quantization & pruning\whisper-medwhisper-medical-merged
+   Size: 924.1 MB
+   Parameters: 241,734,912
+   Dtype: float32
+
+2. PRUNING RESULTS (Unstructured L1 - 30%)
+----------------------------------------
+   Total params:  241,734,912
+   Zero params:   71,404,321
+   Sparsity:      29.54%
+   Size on disk:  924.1 MB
+
+3. DYNAMIC QUANTIZATION (INT8)
+----------------------------------------
+   Original size:    924.1 MB
+   Quantized size:   395.4 MB
+   Compression:      2.34x
+
+4. ONNX EXPORT + QUANTIZATION
+----------------------------------------
+   Export method:       torch.onnx.export
+   Encoder FP32 size:   336.4 MB
+   Encoder INT8 size:   88.0 MB
+   Compression:         3.82x
+
+5. INFERENCE BENCHMARK (CPU, 5s synthetic audio)
+----------------------------------------
+   [ORIGINAL] 2.897s +/- 0.023s
+   [PRUNED] 2.168s +/- 0.027s
+
+6. SUMMARY
+----------------------------------------
+   Variant                   Size (MB)    Compression    
+   ------------------------- ------------ ---------------
+   Original (FP32)           924.1        1.0x           
+   Pruned (30%)              924.1        ~1.0x (sparse) 
+   Quantized INT8            395.4        2.34x          
+   ONNX INT8 (encoder)       88.0         3.82x          
+
+======================================================================

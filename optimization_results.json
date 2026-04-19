@@ -1,0 +1,33 @@
+{
+  "original": {
+    "size_mb": 924.1,
+    "total_params": 241734912
+  },
+  "pruning": {
+    "total_params": 241734912,
+    "zero_params": 71404321,
+    "sparsity_pct": 29.54,
+    "size_mb": 924.1
+  },
+  "quantization": {
+    "original_size_mb": 924.1,
+    "quantized_size_mb": 395.4,
+    "compression_ratio": 2.34
+  },
+  "onnx": {
+    "method": "torch.onnx.export",
+    "onnx_fp32_encoder_mb": 336.4,
+    "onnx_int8_encoder_mb": 88.0,
+    "compression_ratio": 3.82
+  },
+  "benchmark_original": {
+    "avg_time_s": 2.897,
+    "std_time_s": 0.023,
+    "sample_output": "Voici comment prendre votre traitement : prenez du Hormazone, 1 mg par voie sublinguale, et ce jusqu"
+  },
+  "benchmark_pruned": {
+    "avg_time_s": 2.168,
+    "std_time_s": 0.027,
+    "sample_output": "Voici votre traitement : la tolérance et le traitement."
+  }
+}
